@@ -1,6 +1,6 @@
 import 'package:logger/logger.dart';
+import 'package:pokedex_field_assistant/core/di/di.dart';
 
 mixin Loggable {
-  // TODO(Vitaly): use get_it to retrive the logger instance
-  Logger get logger => Logger();
+  Logger get logger => getIt<Logger>();
 }
