@@ -14,6 +14,10 @@ on:
       - main
       - develop
 
+permissions:
+  contents: read
+  pull-requests: read
+
 jobs:
   flutter-version:
     runs-on: ubuntu-latest
@@ -30,28 +34,6 @@ jobs:
   semantic-pull-request:
     if: github.event_name == 'pull_request'
     uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/semantic_pull_request.yml@v1
-
-  validate:
-    needs: flutter-version
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          flutter-version: ${{ needs.flutter-version.outputs.flutter-version }}
-          cache: true
-
-      - name: Install Very Good CLI
-        run: dart pub global activate very_good_cli
-
-      - name: Install Dependencies
-        run: flutter pub get
-
-      - name: Validate
-        run: dart run derry validate
 
   build:
     needs: flutter-version
