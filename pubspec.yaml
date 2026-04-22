@@ -14,16 +14,19 @@ dependencies:
   flutter_bloc: ^9.1.1
   flutter_localizations:
     sdk: flutter
+  go_router: ^17.2.2
   intl: ^0.20.2
 
 dev_dependencies:
   bloc_lint: ^0.4.1
   bloc_test: ^10.0.0
   bloc_tools: ^0.1.0-dev.23
+  build_runner: ^2.14.0
   dart_code_linter: ^4.0.2
   derry: ^1.5.0
   flutter_test:
     sdk: flutter
+  go_router_builder: ^4.3.0
   mocktail: ^1.0.5
   very_good_analysis: ^10.2.0
 
@@ -37,6 +40,14 @@ scripts:
   lint: dart run dart_code_linter:metrics analyze lib test --fatal-style --fatal-warnings --exclude="{/**.g.dart,/**.freezed.dart,lib/l10n/gen/**}"
   test: very_good test --coverage --test-randomize-ordering-seed random --collect-coverage-from=all --report-on=lib
   gen-l10n: flutter gen-l10n
+  build:
+    - fvm flutter --version
+    - fvm flutter clean
+    - fvm flutter pub get
+    - fvm flutter gen-l10n
+    - fvm dart format lib/l10n/gen/
+    - fvm dart run build_runner build --delete-conflicting-outputs
+
   validate:
     - dart format --set-exit-if-changed .
     - flutter analyze
