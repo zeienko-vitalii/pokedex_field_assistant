@@ -109,7 +109,7 @@ features incrementally.
 ## Working With Translations
 
 This project keeps the Very Good CLI localization setup. Source ARB files live
-under `lib/l10n/arb`.
+under `lib/core/l10n/arb`.
 
 Generate localization files with:
 

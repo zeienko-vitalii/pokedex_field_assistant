@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex_field_assistant/core/l10n/l10n.dart';
 import 'package:pokedex_field_assistant/counter/counter.dart';
-import 'package:pokedex_field_assistant/l10n/l10n.dart';
 
 class App extends StatelessWidget {
   const App({super.key});
