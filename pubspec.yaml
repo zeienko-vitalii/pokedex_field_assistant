@@ -39,6 +39,15 @@ scripts:
   analyze: flutter analyze
   lint: dart run dart_code_linter:metrics analyze lib test --fatal-style --fatal-warnings --exclude="{/**.g.dart,/**.freezed.dart,lib/l10n/gen/**}"
   test: very_good test --coverage --test-randomize-ordering-seed random --collect-coverage-from=all --report-on=lib
+  tc: 
+    - derry test
+    - genhtml -o coverage/html coverage/lcov.info
+  tc_open: 
+    (description): Open the test coverage report in the default browser.
+    (scripts):
+    - derry test
+    - genhtml -o coverage/html coverage/lcov.info
+    - open coverage/html/index.html
   gen-l10n: flutter gen-l10n
   build:
     - fvm flutter --version
