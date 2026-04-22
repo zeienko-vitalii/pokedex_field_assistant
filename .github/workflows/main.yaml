@@ -1,0 +1,68 @@
+name: pokedex_field_assistant
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  flutter-version:
+    runs-on: ubuntu-latest
+    outputs:
+      flutter-version: ${{ steps.fvm.outputs.flutter-version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Read Flutter version from FVM
+        id: fvm
+        run: echo "flutter-version=$(jq -r '.flutter' .fvmrc)" >> "$GITHUB_OUTPUT"
+
+  semantic-pull-request:
+    if: github.event_name == 'pull_request'
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/semantic_pull_request.yml@v1
+
+  validate:
+    needs: flutter-version
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ needs.flutter-version.outputs.flutter-version }}
+          cache: true
+
+      - name: Install Very Good CLI
+        run: dart pub global activate very_good_cli
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Validate
+        run: dart run derry validate
+
+  build:
+    needs: flutter-version
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/flutter_package.yml@v1
+    with:
+      flutter_version: ${{ needs.flutter-version.outputs.flutter-version }}
+      run_bloc_lint: true
+
+  spell-check:
+    uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/spell_check.yml@v1
+    with:
+      includes: |
+        **/*.md
+      modified_files_only: false

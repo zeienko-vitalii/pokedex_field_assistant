@@ -1,0 +1,44 @@
+name: pokedex_field_assistant
+description: A Flutter prototype for the Pokedex Field Assistant coding task.
+version: 1.0.0+1
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: ^3.41.0
+
+dependencies:
+  bloc: ^9.2.0
+  flutter:
+    sdk: flutter
+  flutter_bloc: ^9.1.1
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.2
+
+dev_dependencies:
+  bloc_lint: ^0.4.1
+  bloc_test: ^10.0.0
+  bloc_tools: ^0.1.0-dev.23
+  dart_code_linter: ^4.0.2
+  derry: ^1.5.0
+  flutter_test:
+    sdk: flutter
+  mocktail: ^1.0.5
+  very_good_analysis: ^10.2.0
+
+flutter:
+  generate: true
+  uses-material-design: true
+
+scripts:
+  format: dart format --set-exit-if-changed .
+  analyze: flutter analyze
+  lint: dart run dart_code_linter:metrics analyze lib test --fatal-style --fatal-warnings --exclude="{/**.g.dart,/**.freezed.dart,lib/l10n/gen/**}"
+  test: very_good test --coverage --test-randomize-ordering-seed random --collect-coverage-from=all --report-on=lib
+  gen-l10n: flutter gen-l10n
+  validate:
+    - dart format --set-exit-if-changed .
+    - flutter analyze
+    - dart run dart_code_linter:metrics analyze lib test --fatal-style --fatal-warnings --exclude="{/**.g.dart,/**.freezed.dart,lib/l10n/gen/**}"
+    - very_good test --coverage --test-randomize-ordering-seed random --collect-coverage-from=all --report-on=lib
