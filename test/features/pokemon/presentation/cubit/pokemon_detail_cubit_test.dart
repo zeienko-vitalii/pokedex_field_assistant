@@ -15,7 +15,6 @@ void main() {
   late MockPokemonRepository repository;
   late PokemonDetailCubit cubit;
 
-  // Replace with your real fixture/entity
   const fakePokemonDetails = PokemonDetails(
     id: 1,
     spriteUrl: '',
