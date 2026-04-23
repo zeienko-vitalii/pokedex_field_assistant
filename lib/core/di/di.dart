@@ -8,5 +8,5 @@ final GetIt getIt = GetIt.instance;
   preferRelativeImports: true,
 )
 Future<void> configureDependencies() async {
-  getIt.init();
+  await getIt.init();
 }

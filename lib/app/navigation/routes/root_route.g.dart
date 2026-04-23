@@ -18,6 +18,11 @@ RouteBase get $rootRoute => GoRouteData.$route(
       name: 'pokemon-details',
       factory: $PokemonDetailsRoute._fromState,
     ),
+    GoRouteData.$route(
+      path: 'bookmarks',
+      name: 'bookmarks',
+      factory: $BookmarksRoute._fromState,
+    ),
   ],
 );
 
@@ -50,6 +55,27 @@ mixin $PokemonDetailsRoute on GoRouteData {
   @override
   String get location =>
       GoRouteData.$location('/pokemon/${Uri.encodeComponent(_self.name)}');
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+mixin $BookmarksRoute on GoRouteData {
+  static BookmarksRoute _fromState(GoRouterState state) =>
+      const BookmarksRoute();
+
+  @override
+  String get location => GoRouteData.$location('/bookmarks');
 
   @override
   void go(BuildContext context) => context.go(location);
