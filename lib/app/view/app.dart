@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:pokedex_field_assistant/app/navigation/app_router.dart';
 import 'package:pokedex_field_assistant/core/l10n/l10n.dart';
-import 'package:pokedex_field_assistant/counter/counter.dart';
 
 class App extends StatelessWidget {
   const App({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       theme: ThemeData(
         appBarTheme: AppBarTheme(
           backgroundColor: Theme.of(context).colorScheme.inversePrimary,
@@ -16,7 +16,7 @@ class App extends StatelessWidget {
       ),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: const CounterPage(),
+      routerConfig: AppRouter.router,
     );
   }
 }

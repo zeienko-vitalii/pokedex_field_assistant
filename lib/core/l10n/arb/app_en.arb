@@ -1,9 +1,5 @@
 {
     "@@locale": "en",
-    "counterAppBarTitle": "Counter",
-    "@counterAppBarTitle": {
-        "description": "Text shown in the AppBar of the Counter Page"
-    },
     "pageNotFound": "Page not found",
     "@pageNotFound": {
         "description": "Text shown when the user tries to navigate to a non-existent page"

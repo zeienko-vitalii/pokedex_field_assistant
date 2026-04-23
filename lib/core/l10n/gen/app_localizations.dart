@@ -95,12 +95,6 @@ abstract class AppLocalizations {
     Locale('en')
   ];
 
-  /// Text shown in the AppBar of the Counter Page
-  ///
-  /// In en, this message translates to:
-  /// **'Counter'**
-  String get counterAppBarTitle;
-
   /// Text shown when the user tries to navigate to a non-existent page
   ///
   /// In en, this message translates to:
