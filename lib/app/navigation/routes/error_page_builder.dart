@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:pokedex_field_assistant/core/l10n/l10n_extensions.dart';
 
 abstract class ErrorPageBuilder {
-  static Widget buildErrorPage(BuildContext context, GoRouterState state) {
+  static Widget buildErrorPage(BuildContext context, _) {
     final l10n = context.l10n;
 
     return Scaffold(
