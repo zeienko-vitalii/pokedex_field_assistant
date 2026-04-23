@@ -33,13 +33,6 @@ class BookmarksCubit extends Cubit<BookmarksState> {
     );
   }
 
-  bool isBookmarked(int id) {
-    return state.maybeWhen(
-      success: (bookmarks) => bookmarks.any((bookmark) => bookmark.id == id),
-      orElse: () => false,
-    );
-  }
-
   void _emitBookmarks(List<BookmarkedPokemon> bookmarks) {
     if (bookmarks.isEmpty) {
       emit(const BookmarksState.empty());

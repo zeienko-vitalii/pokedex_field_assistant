@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:pokedex_field_assistant/app/navigation/routes/root_route.dart';
+import 'package:pokedex_field_assistant/features/bookmarks/data/mappers/bookmarked_pokemon_mapper.dart';
+import 'package:pokedex_field_assistant/features/bookmarks/presentation/cubit/bookmarks_cubit.dart';
+import 'package:pokedex_field_assistant/features/bookmarks/presentation/cubit/bookmarks_state.dart';
 import 'package:pokedex_field_assistant/features/pokemon/domain/entities/pokemon_list_item.dart';
 import 'package:pokedex_field_assistant/features/pokemon/presentation/cubit/pokemon_search_cubit.dart';
 import 'package:pokedex_field_assistant/features/pokemon/presentation/cubit/pokemon_search_cubit_state.dart';
@@ -16,6 +19,13 @@ class PokemonSearchView extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Pokédex Field Assistant'),
+          actions: [
+            IconButton(
+              tooltip: 'Saved Pokemon',
+              onPressed: () => const BookmarksRoute().go(context),
+              icon: const Icon(Icons.bookmarks),
+            ),
+          ],
         ),
         body: Column(
           children: [
@@ -59,18 +69,38 @@ class PokemonSearchView extends StatelessWidget {
                         ],
                       ),
                     ),
-                    success: (query, results) => ListView.builder(
-                      itemCount: results.length,
-                      itemBuilder: (context, index) {
-                        final pokemon = results[index];
-                        return _PokemonSearchResultTile(
-                          pokemon: pokemon,
-                          onTap: () => PokemonDetailsRoute(
-                            name: pokemon.name,
-                          ).go(context),
-                        );
-                      },
-                    ),
+                    success: (query, results) =>
+                        BlocBuilder<BookmarksCubit, BookmarksState>(
+                          builder: (context, bookmarksState) {
+                            final bookmarkedIds = bookmarksState.maybeWhen(
+                              success: (bookmarks) => bookmarks
+                                  .map((bookmark) => bookmark.id)
+                                  .toSet(),
+                              orElse: () => <int>{},
+                            );
+
+                            return ListView.builder(
+                              itemCount: results.length,
+                              itemBuilder: (context, index) {
+                                final pokemon = results[index];
+                                return _PokemonSearchResultTile(
+                                  pokemon: pokemon,
+                                  isBookmarked: bookmarkedIds.contains(
+                                    pokemon.id,
+                                  ),
+                                  onBookmarkPressed: () async {
+                                    await context
+                                        .read<BookmarksCubit>()
+                                        .toggleBookmark(pokemon.toBookmark());
+                                  },
+                                  onTap: () => PokemonDetailsRoute(
+                                    name: pokemon.name,
+                                  ).go(context),
+                                );
+                              },
+                            );
+                          },
+                        ),
                   );
                 },
               ),
@@ -85,10 +115,14 @@ class PokemonSearchView extends StatelessWidget {
 class _PokemonSearchResultTile extends StatelessWidget {
   const _PokemonSearchResultTile({
     required this.pokemon,
+    required this.isBookmarked,
+    required this.onBookmarkPressed,
     this.onTap,
   });
 
   final PokemonListItem pokemon;
+  final bool isBookmarked;
+  final VoidCallback onBookmarkPressed;
   final VoidCallback? onTap;
 
   @override
@@ -103,7 +137,19 @@ class _PokemonSearchResultTile extends StatelessWidget {
           visualDensity: VisualDensity.compact,
         ),
       ),
-      trailing: const Icon(Icons.chevron_right),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          IconButton(
+            tooltip: isBookmarked ? 'Remove bookmark' : 'Save bookmark',
+            onPressed: onBookmarkPressed,
+            icon: Icon(
+              isBookmarked ? Icons.bookmark : Icons.bookmark_border,
+            ),
+          ),
+          const Icon(Icons.chevron_right),
+        ],
+      ),
       onTap: onTap,
     );
   }
