@@ -14,8 +14,8 @@ import 'package:get_it/get_it.dart' as _i174;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:logger/logger.dart' as _i974;
 
+import '../../features/pokemon/data/api/pokemon_api_client.dart' as _i1057;
 import '../network/dio_module.dart' as _i614;
-import '../network/poke_api_client.dart' as _i29;
 import 'core_services_di_module.dart' as _i739;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -33,8 +33,8 @@ extension GetItInjectableX on _i174.GetIt {
       () => dioModule.pokeDio(gh<_i361.BaseOptions>()),
       instanceName: 'pokeApi',
     );
-    gh.lazySingleton<_i29.PokeApiClient>(
-      () => _i29.PokeApiClient(gh<_i361.Dio>(instanceName: 'pokeApi')),
+    gh.lazySingleton<_i1057.PokemonApiClient>(
+      () => _i1057.PokemonApiClientImpl(gh<_i361.Dio>(instanceName: 'pokeApi')),
     );
     return this;
   }
