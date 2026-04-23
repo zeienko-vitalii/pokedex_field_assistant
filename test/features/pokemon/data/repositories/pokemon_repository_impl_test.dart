@@ -119,6 +119,106 @@ void main() {
       expect(failure?.message, equals('Failed search'));
     });
 
+    test('searchPokemonByType filters fetched details by type', () async {
+      when(
+        () => apiClient.fetchPokemonList(limit: 200, offset: 0),
+      ).thenAnswer(
+        (_) async => const PokemonListResponseDto(
+          results: [
+            PokemonListItemDto(
+              name: 'bulbasaur',
+              url: 'https://pokeapi.co/api/v2/pokemon/1/',
+            ),
+            PokemonListItemDto(
+              name: 'charmander',
+              url: 'https://pokeapi.co/api/v2/pokemon/4/',
+            ),
+          ],
+        ),
+      );
+      when(() => apiClient.fetchPokemonDetails('bulbasaur')).thenAnswer(
+        (_) async => _pokemonDetailsDto(
+          id: 1,
+          name: 'bulbasaur',
+          spriteUrl: 'https://img.test/bulbasaur.png',
+          primaryType: 'grass',
+        ),
+      );
+      when(() => apiClient.fetchPokemonDetails('charmander')).thenAnswer(
+        (_) async => _pokemonDetailsDto(
+          id: 4,
+          name: 'charmander',
+          spriteUrl: 'https://img.test/charmander.png',
+          primaryType: 'fire',
+        ),
+      );
+
+      final result = await repository.searchPokemonByType('fire');
+
+      final items = result.getOrThrow();
+      expect(items, hasLength(1));
+      expect(items.single.name, equals('charmander'));
+      expect(items.single.primaryType, equals('fire'));
+    });
+
+    test('searchPokemonByType reuses cached details', () async {
+      when(
+        () => apiClient.fetchPokemonList(limit: 100, offset: 0),
+      ).thenAnswer(
+        (_) async => const PokemonListResponseDto(
+          results: [
+            PokemonListItemDto(
+              name: 'charmander',
+              url: 'https://pokeapi.co/api/v2/pokemon/4/',
+            ),
+          ],
+        ),
+      );
+      when(
+        () => apiClient.fetchPokemonList(limit: 200, offset: 0),
+      ).thenAnswer(
+        (_) async => const PokemonListResponseDto(
+          results: [
+            PokemonListItemDto(
+              name: 'charmander',
+              url: 'https://pokeapi.co/api/v2/pokemon/4/',
+            ),
+          ],
+        ),
+      );
+      when(() => apiClient.fetchPokemonDetails('charmander')).thenAnswer(
+        (_) async => _pokemonDetailsDto(
+          id: 4,
+          name: 'charmander',
+          spriteUrl: 'https://img.test/charmander.png',
+          primaryType: 'fire',
+        ),
+      );
+
+      await repository.searchPokemon('char');
+      final result = await repository.searchPokemonByType('fire');
+
+      expect(result.getOrThrow().single.name, equals('charmander'));
+      verify(() => apiClient.fetchPokemonDetails('charmander')).called(1);
+    });
+
+    test('searchPokemonByType maps api errors to PokemonFailure', () async {
+      when(
+        () => apiClient.fetchPokemonList(limit: 200, offset: 0),
+      ).thenThrow(
+        DioException(
+          requestOptions: RequestOptions(path: '/pokemon'),
+          type: DioExceptionType.connectionTimeout,
+        ),
+      );
+
+      final result = await repository.searchPokemonByType('fire');
+
+      final failure = result.exceptionOrNull();
+      expect(failure, isA<PokemonFailure>());
+      expect(failure?.message, equals('Failed search by type'));
+    });
+
     test('getPokemonDetails maps dto to domain entity', () async {
       when(
         () => apiClient.fetchPokemonDetails('pikachu'),
