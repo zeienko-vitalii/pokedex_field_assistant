@@ -6,12 +6,20 @@ import 'package:pokedex_field_assistant/features/pokemon/domain/failures/pokemon
 import 'package:pokedex_field_assistant/features/pokemon/domain/repositories/pokemon_repository.dart';
 import 'package:pokedex_field_assistant/features/pokemon/presentation/cubit/pokemon_search_cubit.dart';
 import 'package:pokedex_field_assistant/features/pokemon/presentation/cubit/pokemon_search_cubit_state.dart';
+import 'package:pokedex_field_assistant/features/weather_recommendations/domain/entities/weather_location.dart';
+import 'package:pokedex_field_assistant/features/weather_recommendations/domain/entities/weather_recommendation.dart';
+import 'package:pokedex_field_assistant/features/weather_recommendations/domain/failures/weather_recommendation_failure.dart';
+import 'package:pokedex_field_assistant/features/weather_recommendations/domain/repositories/weather_recommendations_repository.dart';
 import 'package:result_dart/result_dart.dart';
 
 class MockPokemonRepository extends Mock implements PokemonRepository {}
 
+class MockWeatherRecommendationsRepository extends Mock
+    implements WeatherRecommendationsRepository {}
+
 void main() {
   late PokemonRepository pokemonRepository;
+  late WeatherRecommendationsRepository weatherRepository;
   late PokemonSearchCubit cubit;
 
   const bulbasaur = PokemonListItem(
@@ -30,10 +38,18 @@ void main() {
   );
 
   const failure = PokemonFailure('Something went wrong');
+  const recommendation = WeatherRecommendation(
+    location: WeatherLocation.rome,
+    temperatureCelsius: 28,
+    windSpeedKmh: 10,
+    weatherCode: 1,
+    pokemonType: 'fire',
+  );
 
   setUp(() {
     pokemonRepository = MockPokemonRepository();
-    cubit = PokemonSearchCubit(pokemonRepository);
+    weatherRepository = MockWeatherRecommendationsRepository();
+    cubit = PokemonSearchCubit(pokemonRepository, weatherRepository);
   });
 
   tearDown(() async {
@@ -174,6 +190,89 @@ void main() {
       verify: (_) {
         verify(() => pokemonRepository.searchPokemon(query)).called(1);
       },
+    );
+  });
+
+  group('recommendByWeather', () {
+    blocTest<PokemonSearchCubit, PokemonSearchCubitState>(
+      'emits [loading, success] with recommendation and type results',
+      setUp: () {
+        when(
+          () => weatherRepository.recommendForLocation(WeatherLocation.rome),
+        ).thenAnswer(
+          (_) async => const Success(recommendation),
+        );
+        when(
+          () => pokemonRepository.searchPokemonByType('fire'),
+        ).thenAnswer(
+          (_) async => const Success([charmander]),
+        );
+      },
+      build: () => cubit,
+      act: (cubit) => cubit.recommendByWeather(WeatherLocation.rome),
+      expect: () => [
+        const PokemonSearchCubitState.loading(),
+        const PokemonSearchCubitState.success(
+          query: 'fire',
+          results: [charmander],
+          recommendation: recommendation,
+        ),
+      ],
+      verify: (_) {
+        verify(
+          () => weatherRepository.recommendForLocation(WeatherLocation.rome),
+        ).called(1);
+        verify(() => pokemonRepository.searchPokemonByType('fire')).called(1);
+      },
+    );
+
+    blocTest<PokemonSearchCubit, PokemonSearchCubitState>(
+      'emits [loading, failure] when weather recommendation fails',
+      setUp: () {
+        when(
+          () => weatherRepository.recommendForLocation(WeatherLocation.rome),
+        ).thenAnswer(
+          (_) async => const Failure(
+            WeatherRecommendationFailure('Failed weather recommendation'),
+          ),
+        );
+      },
+      build: () => cubit,
+      act: (cubit) => cubit.recommendByWeather(WeatherLocation.rome),
+      expect: () => const [
+        PokemonSearchCubitState.loading(),
+        PokemonSearchCubitState.failure(
+          message: 'Failed weather recommendation',
+        ),
+      ],
+      verify: (_) {
+        verify(
+          () => weatherRepository.recommendForLocation(WeatherLocation.rome),
+        ).called(1);
+        verifyNever(() => pokemonRepository.searchPokemonByType(any()));
+      },
+    );
+
+    blocTest<PokemonSearchCubit, PokemonSearchCubitState>(
+      'emits [loading, failure] when type search fails',
+      setUp: () {
+        when(
+          () => weatherRepository.recommendForLocation(WeatherLocation.rome),
+        ).thenAnswer(
+          (_) async => const Success(recommendation),
+        );
+        when(
+          () => pokemonRepository.searchPokemonByType('fire'),
+        ).thenAnswer(
+          (_) async => const Failure(failure),
+        );
+      },
+      build: () => cubit,
+      act: (cubit) => cubit.recommendByWeather(WeatherLocation.rome),
+      expect: () => const [
+        PokemonSearchCubitState.loading(),
+        PokemonSearchCubitState.failure(message: 'Something went wrong'),
+      ],
     );
   });
 }
