@@ -23,6 +23,7 @@ dependencies:
   json_annotation: ^4.11.0
   logger: ^2.7.0
   result_dart: ^2.2.0
+  shared_preferences: ^2.5.5
 
 dev_dependencies:
   bloc_lint: ^0.4.1
