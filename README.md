@@ -6,46 +6,21 @@
 [![License: MIT][license_badge]][license_link]
 
 Pokedex Field Assistant is a Flutter coding-task prototype for Kanto field
-researchers. The app lets researchers search Pokemon with PokéAPI, inspect
-Pokemon details, save bookmarks, and request simple weather-based
-recommendations.
+researchers. It lets users search Pokemon with PokéAPI, inspect details,
+bookmark interesting specimens, and request weather-based recommendations.
 
-## How this project was created
+## Setup
 
-This app was generated with
-[Very Good CLI](https://pub.dev/packages/very_good_cli) as a Flutter
-application.
-
-The project keeps the generated Very Good CLI environments, localization,
-analysis, scripts, CI, and tests, then layers the prototype features on top with
-feature-first Clean Architecture.
+The project pins Flutter with [FVM](https://fvm.app) in [.fvmrc](.fvmrc).
 
 ```sh
-very_good create flutter_app pokedex_field_assistant \
---org-name com.kanto \
---application-id com.kanto.pokedex_field_assistant
+fvm install
+fvm flutter pub get
+fvm dart run derry build
 ```
 
-## Project Setup
-
-The [Flutter version manager (FVM)](https://fvm.app) is used to specify the
-Flutter version and is defined in the [.fvmrc](.fvmrc) file.
-
-To ensure that the correct version of Flutter is being used, run `fvm install`
-then prefix any Flutter/Dart commands with `fvm` or run
-`fvm global <channel/version>`.
-
-Derry package is used for script management, enable by running:
-
-```sh
-dart pub global activate derry
-```
-
-To ensure that all required files are generated run:
-
-```sh
-derry build
-``` 
+`derry build` regenerates localization, routing, dependency injection, Freezed,
+and JSON serialization outputs.
 
 ## Run
 
@@ -55,66 +30,82 @@ Run the development flavor:
 fvm flutter run --flavor development --target lib/main_development.dart
 ```
 
-Other generated flavors are available:
+Other flavors:
 
 ```sh
 fvm flutter run --flavor staging --target lib/main_staging.dart
 fvm flutter run --flavor production --target lib/main_production.dart
 ```
 
-The generated project supports iOS, Android, Web, macOS, and Windows. The coding
-task will prioritize the mobile app experience.
+The app targets the mobile experience for this challenge.
 
-## Validation
+## Screenshots
 
-Run the full local validation before every commit and push:
+| Search | Details | Weather recommendations |
+| --- | --- | --- |
+| ![Search screen](docs/screenshots/search.png) | ![Details screen](docs/screenshots/details.png) | ![Weather recommendations](docs/screenshots/weather-recommendations.png) |
+
+## Test and Coverage
+
+Run the full local gate:
 
 ```sh
 fvm dart run derry validate
 ```
 
-`derry validate` runs format checking, Flutter analyzer, dart_code_linter, and
-the Very Good test runner with coverage reported for `lib`.
+Run tests with coverage:
 
-> See more scripts inside the `scripts` section of `pubspec.yaml`.
+```sh
+fvm dart run derry test
+```
 
-## Branching and Push Rules
+Coverage is written to `coverage/lcov.info`. If `genhtml` is installed, this
+helper builds an HTML report:
 
-This repository uses a lightweight GitFlow model from the start because the
-challenge asks for a maintainable foundation that a future team can extend.
+```sh
+fvm dart run derry tc
+```
 
-- `main` is the production-ready baseline and should be protected.
-- `develop` is the integration branch for active development.
-- `feature/*` branches are created from `develop` and merged back to `develop`
-  by pull request.
-- `hotfix/*` branches are created from `main` only for urgent production fixes,
-  then merged back into both `main` and `develop`.
-- Pull requests should target `develop` by default.
-- Pull requests to `main` are only for release or hotfix promotion.
-- Run `fvm dart run derry validate` before every push.
-- Use conventional commits such as `chore:`, `feat:`, `fix:`, `test:`, `docs:`,
-  and `refactor:`.
-- Do not push generated caches, build outputs, signing files, local platform
-  config, or secrets.
+## Architecture Overview
 
-## Architecture Docs
+The app uses feature-first Clean Architecture:
 
-- [Clean Architecture: Simplified and In-Depth Guide](https://medium.com/@DrunknCode/clean-architecture-simplified-and-in-depth-guide-026333c54454)
-- [Very good layered architecture in Flutter](https://verygood.ventures/blog/very-good-flutter-architecture)
+- `pokemon`: search, enriched list results, and detail loading.
+- `bookmarks`: saved Pokemon snapshots backed by `shared_preferences`.
+- `weather_recommendations`: Open-Meteo current weather mapped to Pokemon type
+  suggestions.
+- `core`: shared routing, dependency injection, network setup, localization,
+  and logging.
 
-The accepted architecture and stack decisions are documented in:
+Repositories return `ResultDart` values and keep transport details inside the
+data layer. The PokéAPI client returns typed DTOs instead of raw Dio responses,
+and the repositories map DTOs into domain models for presentation.
 
-- `docs/architecture-decision-record.md`.
+## State Management
 
-Supporting challenge notes are kept in:
+The app uses Cubits from `bloc`/`flutter_bloc` because the screen flows are
+asynchronous but straightforward: load, search, toggle, or recommend. Freezed
+states make loading, success, empty, and failure states explicit and testable.
 
-- `docs/interview-coding-task.md`
+`bloc_test` covers Cubit transitions. `get_it` with `injectable` centralizes
+composition so future features can add services without spreading construction
+logic across widgets.
 
-## Weather Recommendations
+## Notes and Trade-offs
 
-The weather recommendation flow uses Open-Meteo current weather for a selected
-city and maps the conditions to a Pokemon type. This mapping is intentionally
-heuristic for the prototype:
+- PokéAPI has no true partial-name search endpoint, so the app fetches an index
+  and filters names client-side.
+- List images and primary types require detail calls for visible results.
+  Runtime detail caching reduces repeated API work during a session.
+- Bookmarks are persisted as lightweight snapshots. General API cache data is
+  runtime-only.
+- Weather recommendations use fixed cities and a simple heuristic rather than
+  device location or scientific matching.
+- Development used short-lived `feature/*` branches, conventional commits, and
+  PR checks to reflect the task backstory.
+- Integration tests and richer offline/error recovery are deferred.
+
+Weather mapping:
 
 | Condition                                               | Recommended type |
 | ------------------------------------------------------- | ---------------- |
@@ -129,16 +120,10 @@ heuristic for the prototype:
 | Partly cloudy or overcast weather codes `2`, `3`        | `flying`         |
 | Fallback                                                | `normal`         |
 
-## Working With Translations
+## References
 
-This project keeps the Very Good CLI localization setup. Source ARB files live
-under `lib/core/l10n/arb`.
-
-Generate localization files with:
-
-```sh
-fvm dart run derry gen-l10n
-```
+- [Architecture decision record](docs/architecture-decision-record.md)
+- [Interview coding task](docs/interview-coding-task.md)
 
 [coverage_badge]: coverage_badge.svg
 [license_badge]: https://img.shields.io/badge/license-MIT-blue.svg
