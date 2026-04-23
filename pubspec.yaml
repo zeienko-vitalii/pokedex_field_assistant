@@ -48,7 +48,7 @@ scripts:
   format: dart format --set-exit-if-changed .
   analyze: flutter analyze
   lint: dart run dart_code_linter:metrics analyze lib test --fatal-style --fatal-warnings --exclude="{/**.g.dart,/**.freezed.dart,lib/core/l10n/gen/**}"
-  test: very_good test --coverage --test-randomize-ordering-seed random --collect-coverage-from=all --report-on=lib
+  test: very_good test --coverage --min-coverage 50 --optimization --exclude-coverage "**/*.g.dart" --exclude-coverage "**/*.freezed.dart" --exclude-coverage "**/generated/**" --exclude-coverage "**/gen/**" --exclude-coverage "**/l10n/**" --exclude-coverage "**/main.dart"
   tc: 
     - derry test
     - genhtml -o coverage/html coverage/lcov.info
