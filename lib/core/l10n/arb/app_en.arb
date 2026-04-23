@@ -1,0 +1,7 @@
+{
+    "@@locale": "en",
+    "pageNotFound": "Page not found",
+    "@pageNotFound": {
+        "description": "Text shown when the user tries to navigate to a non-existent page"
+    }
+}

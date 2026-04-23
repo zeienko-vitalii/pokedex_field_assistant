@@ -1,0 +1,57 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// dart format width=80
+
+// **************************************************************************
+// InjectableConfigGenerator
+// **************************************************************************
+
+// ignore_for_file: type=lint
+// coverage:ignore-file
+
+// ignore_for_file: no_leading_underscores_for_library_prefixes
+import 'package:dio/dio.dart' as _i361;
+import 'package:get_it/get_it.dart' as _i174;
+import 'package:injectable/injectable.dart' as _i526;
+import 'package:logger/logger.dart' as _i974;
+
+import '../../features/pokemon/data/api/pokemon_api_client.dart' as _i1057;
+import '../../features/pokemon/data/repositories/pokemon_repository_impl.dart'
+    as _i587;
+import '../../features/pokemon/domain/repositories/pokemon_repository.dart'
+    as _i837;
+import '../../features/pokemon/presentation/cubit/pokemon_search_cubit.dart'
+    as _i793;
+import '../network/dio_module.dart' as _i614;
+import 'core_services_di_module.dart' as _i739;
+
+extension GetItInjectableX on _i174.GetIt {
+  // initializes the registration of main-scope dependencies inside of GetIt
+  _i174.GetIt init({
+    String? environment,
+    _i526.EnvironmentFilter? environmentFilter,
+  }) {
+    final gh = _i526.GetItHelper(this, environment, environmentFilter);
+    final coreServicesDiModule = _$CoreServicesDiModule();
+    final dioModule = _$DioModule();
+    gh.lazySingleton<_i974.Logger>(() => coreServicesDiModule.provideLogger());
+    gh.lazySingleton<_i361.BaseOptions>(() => dioModule.provideBaseOptions());
+    gh.lazySingleton<_i361.Dio>(
+      () => dioModule.pokeDio(gh<_i361.BaseOptions>()),
+      instanceName: 'pokeApi',
+    );
+    gh.lazySingleton<_i1057.PokemonApiClient>(
+      () => _i1057.PokemonApiClientImpl(gh<_i361.Dio>(instanceName: 'pokeApi')),
+    );
+    gh.lazySingleton<_i837.PokemonRepository>(
+      () => _i587.PokemonRepositoryImpl(gh<_i1057.PokemonApiClient>()),
+    );
+    gh.factory<_i793.PokemonSearchCubit>(
+      () => _i793.PokemonSearchCubit(gh<_i837.PokemonRepository>()),
+    );
+    return this;
+  }
+}
+
+class _$CoreServicesDiModule extends _i739.CoreServicesDiModule {}
+
+class _$DioModule extends _i614.DioModule {}
