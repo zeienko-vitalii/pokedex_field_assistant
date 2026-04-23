@@ -8,6 +8,8 @@ import 'package:pokedex_field_assistant/features/pokemon/domain/entities/pokemon
 import 'package:pokedex_field_assistant/features/pokemon/presentation/cubit/pokemon_search_cubit.dart';
 import 'package:pokedex_field_assistant/features/pokemon/presentation/cubit/pokemon_search_cubit_state.dart';
 import 'package:pokedex_field_assistant/features/pokemon/presentation/screens/view/pokemon_search_bar.dart';
+import 'package:pokedex_field_assistant/features/weather_recommendations/domain/entities/weather_location.dart';
+import 'package:pokedex_field_assistant/features/weather_recommendations/domain/entities/weather_recommendation.dart';
 
 class PokemonSearchView extends StatelessWidget {
   const PokemonSearchView({super.key});
@@ -31,12 +33,35 @@ class PokemonSearchView extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.all(16),
-              child: PokemonSearchBar(
-                onChanged: (query) async {
-                  await context.read<PokemonSearchCubit>().searchPokemon(
-                    query,
-                  );
-                },
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  PokemonSearchBar(
+                    onChanged: (query) async {
+                      await context.read<PokemonSearchCubit>().searchPokemon(
+                        query,
+                      );
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: () async {
+                      final location = await showDialog<WeatherLocation>(
+                        context: context,
+                        builder: (_) => const _WeatherLocationDialog(),
+                      );
+                      if (location == null || !context.mounted) {
+                        return;
+                      }
+
+                      await context
+                          .read<PokemonSearchCubit>()
+                          .recommendByWeather(location);
+                    },
+                    icon: const Icon(Icons.wb_sunny),
+                    label: const Text('Suggest by Weather'),
+                  ),
+                ],
               ),
             ),
             Expanded(
@@ -69,7 +94,7 @@ class PokemonSearchView extends StatelessWidget {
                         ],
                       ),
                     ),
-                    success: (query, results) =>
+                    success: (query, results, recommendation) =>
                         BlocBuilder<BookmarksCubit, BookmarksState>(
                           builder: (context, bookmarksState) {
                             final bookmarkedIds = bookmarksState.maybeWhen(
@@ -79,25 +104,37 @@ class PokemonSearchView extends StatelessWidget {
                               orElse: () => <int>{},
                             );
 
-                            return ListView.builder(
-                              itemCount: results.length,
-                              itemBuilder: (context, index) {
-                                final pokemon = results[index];
-                                return _PokemonSearchResultTile(
-                                  pokemon: pokemon,
-                                  isBookmarked: bookmarkedIds.contains(
-                                    pokemon.id,
+                            return Column(
+                              children: [
+                                if (recommendation != null)
+                                  _WeatherRecommendationSummary(
+                                    recommendation: recommendation,
                                   ),
-                                  onBookmarkPressed: () async {
-                                    await context
-                                        .read<BookmarksCubit>()
-                                        .toggleBookmark(pokemon.toBookmark());
-                                  },
-                                  onTap: () => PokemonDetailsRoute(
-                                    name: pokemon.name,
-                                  ).go(context),
-                                );
-                              },
+                                Expanded(
+                                  child: ListView.builder(
+                                    itemCount: results.length,
+                                    itemBuilder: (context, index) {
+                                      final pokemon = results[index];
+                                      return _PokemonSearchResultTile(
+                                        pokemon: pokemon,
+                                        isBookmarked: bookmarkedIds.contains(
+                                          pokemon.id,
+                                        ),
+                                        onBookmarkPressed: () async {
+                                          await context
+                                              .read<BookmarksCubit>()
+                                              .toggleBookmark(
+                                                pokemon.toBookmark(),
+                                              );
+                                        },
+                                        onTap: () => PokemonDetailsRoute(
+                                          name: pokemon.name,
+                                        ).go(context),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ],
                             );
                           },
                         ),
@@ -109,6 +146,62 @@ class PokemonSearchView extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+class _WeatherLocationDialog extends StatelessWidget {
+  const _WeatherLocationDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    return SimpleDialog(
+      title: const Text('Choose location'),
+      children: [
+        for (final location in WeatherLocation.values)
+          SimpleDialogOption(
+            onPressed: () => Navigator.of(context).pop(location),
+            child: Text(location.name),
+          ),
+      ],
+    );
+  }
+}
+
+class _WeatherRecommendationSummary extends StatelessWidget {
+  const _WeatherRecommendationSummary({required this.recommendation});
+
+  final WeatherRecommendation recommendation;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Text(
+            '${recommendation.location.name} · '
+            '${_formatTemperature(recommendation.temperatureCelsius)}°C · '
+            '${recommendation.pokemonType}-type recommendation',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: Theme.of(context).colorScheme.onSecondaryContainer,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatTemperature(double temperature) {
+    if (temperature == temperature.roundToDouble()) {
+      return temperature.toStringAsFixed(0);
+    }
+
+    return temperature.toStringAsFixed(1);
   }
 }
 

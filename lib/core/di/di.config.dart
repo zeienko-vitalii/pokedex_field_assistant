@@ -35,6 +35,12 @@ import '../../features/pokemon/presentation/cubit/pokemon_detail_cubit.dart'
     as _i716;
 import '../../features/pokemon/presentation/cubit/pokemon_search_cubit.dart'
     as _i793;
+import '../../features/weather_recommendations/data/api/open_meteo_api_client.dart'
+    as _i1011;
+import '../../features/weather_recommendations/data/repositories/weather_recommendations_repository_impl.dart'
+    as _i32;
+import '../../features/weather_recommendations/domain/repositories/weather_recommendations_repository.dart'
+    as _i1036;
 import '../network/dio_module.dart' as _i614;
 import 'core_services_di_module.dart' as _i739;
 
@@ -64,11 +70,20 @@ extension GetItInjectableX on _i174.GetIt {
       () => dioModule.pokeDio(gh<_i361.BaseOptions>()),
       instanceName: 'pokeApi',
     );
+    gh.lazySingleton<_i361.Dio>(
+      () => dioModule.openMeteoDio(gh<_i361.BaseOptions>()),
+      instanceName: 'openMeteoApi',
+    );
     gh.factory<_i375.BookmarkStatusCubit>(
       () => _i375.BookmarkStatusCubit(gh<_i1047.BookmarksRepository>()),
     );
     gh.factory<_i197.BookmarksCubit>(
       () => _i197.BookmarksCubit(gh<_i1047.BookmarksRepository>()),
+    );
+    gh.lazySingleton<_i1011.OpenMeteoApiClient>(
+      () => _i1011.OpenMeteoApiClientImpl(
+        gh<_i361.Dio>(instanceName: 'openMeteoApi'),
+      ),
     );
     gh.lazySingleton<_i1057.PokemonApiClient>(
       () => _i1057.PokemonApiClientImpl(gh<_i361.Dio>(instanceName: 'pokeApi')),
@@ -76,11 +91,19 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i837.PokemonRepository>(
       () => _i587.PokemonRepositoryImpl(gh<_i1057.PokemonApiClient>()),
     );
+    gh.lazySingleton<_i1036.WeatherRecommendationsRepository>(
+      () => _i32.WeatherRecommendationsRepositoryImpl(
+        gh<_i1011.OpenMeteoApiClient>(),
+      ),
+    );
     gh.factory<_i716.PokemonDetailCubit>(
       () => _i716.PokemonDetailCubit(gh<_i837.PokemonRepository>()),
     );
     gh.factory<_i793.PokemonSearchCubit>(
-      () => _i793.PokemonSearchCubit(gh<_i837.PokemonRepository>()),
+      () => _i793.PokemonSearchCubit(
+        gh<_i837.PokemonRepository>(),
+        gh<_i1036.WeatherRecommendationsRepository>(),
+      ),
     );
     return this;
   }

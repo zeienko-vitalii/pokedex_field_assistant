@@ -54,6 +54,31 @@ final class PokemonRepositoryImpl implements PokemonRepository {
   }
 
   @override
+  Future<ResultDart<List<PokemonListItem>, PokemonFailure>> searchPokemonByType(
+    String type, {
+    int limit = 200,
+    int offset = 0,
+  }) async {
+    try {
+      final index = await _getPokemonIndex(limit: limit, offset: offset);
+      final normalizedType = type.trim().toLowerCase();
+      final matches =
+          await _mapWithConcurrency<PokemonListItemDto, PokemonListItem?>(
+            index,
+            _detailsConcurrencyLimit,
+            (item) => _getPokemonListItemIfType(item, normalizedType),
+          );
+      final items = matches.whereType<PokemonListItem>().toList(
+        growable: false,
+      );
+
+      return Success(items);
+    } on Object catch (error) {
+      return Failure(PokemonFailure('Failed search by type', cause: error));
+    }
+  }
+
+  @override
   Future<ResultDart<PokemonDetails, PokemonFailure>> getPokemonDetails(
     String nameOrId,
   ) async {
@@ -89,6 +114,18 @@ final class PokemonRepositoryImpl implements PokemonRepository {
 
   Future<PokemonListItem> _getPokemonListItem(PokemonListItemDto item) async {
     final details = await _getPokemonDetails(item.name);
+    return item.toDomain(details);
+  }
+
+  Future<PokemonListItem?> _getPokemonListItemIfType(
+    PokemonListItemDto item,
+    String type,
+  ) async {
+    final details = await _getPokemonDetails(item.name);
+    if (!details.types.contains(type)) {
+      return null;
+    }
+
     return item.toDomain(details);
   }
 

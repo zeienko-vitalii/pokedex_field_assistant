@@ -10,6 +10,12 @@ abstract class DioModule {
     baseOptions.copyWith(baseUrl: ApiConstants.pokeApiBaseUrl),
   );
 
+  @Named(ApiConstants.openMeteoApiName)
+  @lazySingleton
+  Dio openMeteoDio(BaseOptions baseOptions) => Dio(
+    baseOptions.copyWith(baseUrl: ApiConstants.openMeteoBaseUrl),
+  );
+
   @lazySingleton
   BaseOptions provideBaseOptions() => BaseOptions(
     connectTimeout: const Duration(seconds: 10),

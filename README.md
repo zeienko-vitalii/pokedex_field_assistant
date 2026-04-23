@@ -5,14 +5,13 @@
 [![License: MIT][license_badge]][license_link]
 
 Pokedex Field Assistant is a Flutter coding-task prototype for Kanto field
-researchers. The final app will let researchers search Pokemon with PokéAPI,
-inspect Pokemon details, save bookmarks, and request simple weather-based
+researchers. The app lets researchers search Pokemon with PokéAPI, inspect
+Pokemon details, save bookmarks, and request simple weather-based
 recommendations.
 
-The project is currently at the bootstrap stage. It intentionally still contains
-the generated Very Good CLI counter app so the initial commit proves the
-environment, flavors, localization, analysis, scripts, CI, and tests are wired
-before feature work starts.
+The project keeps the generated Very Good CLI environments, localization,
+analysis, scripts, CI, and tests, then layers the prototype features on top with
+feature-first Clean Architecture.
 
 ## Project Setup
 
@@ -101,10 +100,24 @@ Supporting challenge notes are kept in:
 
 - `docs/interview-coding-task.md`
 
-Feature implementation will start after this bootstrap commit. The next steps
-are to add the architecture dependencies, replace the counter flow with the
-Pokemon search shell, then add detail, bookmark, and weather recommendation
-features incrementally.
+## Weather Recommendations
+
+The weather recommendation flow uses Open-Meteo current weather for a selected
+city and maps the conditions to a Pokemon type. This mapping is intentionally
+heuristic for the prototype:
+
+| Condition | Recommended type |
+| --- | --- |
+| Thunderstorm weather codes `95`, `96`, `99` | `electric` |
+| Rain, drizzle, or shower weather codes `51-67`, `80-82` | `water` |
+| Snow weather codes `71-77`, `85`, `86` | `ice` |
+| Fog weather codes `45`, `48` | `ghost` |
+| Temperature `>= 25°C` | `fire` |
+| Temperature `<= 5°C` | `ice` |
+| Wind speed `>= 35 km/h` | `flying` |
+| Clear or mainly clear weather codes `0`, `1` | `grass` |
+| Partly cloudy or overcast weather codes `2`, `3` | `flying` |
+| Fallback | `normal` |
 
 ## Working With Translations
 

@@ -10,6 +10,12 @@ abstract interface class PokemonRepository {
     int offset = 0,
   });
 
+  Future<ResultDart<List<PokemonListItem>, PokemonFailure>> searchPokemonByType(
+    String type, {
+    int limit = 200,
+    int offset = 0,
+  });
+
   Future<ResultDart<PokemonDetails, PokemonFailure>> getPokemonDetails(
     String nameOrId,
   );

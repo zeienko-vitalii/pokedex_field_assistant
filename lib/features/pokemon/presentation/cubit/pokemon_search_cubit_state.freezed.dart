@@ -131,14 +131,14 @@ return success(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function()?  empty,TResult Function( String message)?  failure,TResult Function( String query,  List<PokemonListItem> results)?  success,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  initial,TResult Function()?  loading,TResult Function()?  empty,TResult Function( String message)?  failure,TResult Function( String query,  List<PokemonListItem> results,  WeatherRecommendation? recommendation)?  success,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PokemonSearchCubitState() when initial != null:
 return initial();case _PokemonSearchCubitStateLoading() when loading != null:
 return loading();case _PokemonSearchCubitStateEmpty() when empty != null:
 return empty();case _PokemonSearchCubitStateFailure() when failure != null:
 return failure(_that.message);case _PokemonSearchCubitStateSuccess() when success != null:
-return success(_that.query,_that.results);case _:
+return success(_that.query,_that.results,_that.recommendation);case _:
   return orElse();
 
 }
@@ -156,14 +156,14 @@ return success(_that.query,_that.results);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function()  empty,required TResult Function( String message)  failure,required TResult Function( String query,  List<PokemonListItem> results)  success,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  initial,required TResult Function()  loading,required TResult Function()  empty,required TResult Function( String message)  failure,required TResult Function( String query,  List<PokemonListItem> results,  WeatherRecommendation? recommendation)  success,}) {final _that = this;
 switch (_that) {
 case _PokemonSearchCubitState():
 return initial();case _PokemonSearchCubitStateLoading():
 return loading();case _PokemonSearchCubitStateEmpty():
 return empty();case _PokemonSearchCubitStateFailure():
 return failure(_that.message);case _PokemonSearchCubitStateSuccess():
-return success(_that.query,_that.results);case _:
+return success(_that.query,_that.results,_that.recommendation);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -180,14 +180,14 @@ return success(_that.query,_that.results);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function()?  empty,TResult? Function( String message)?  failure,TResult? Function( String query,  List<PokemonListItem> results)?  success,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  initial,TResult? Function()?  loading,TResult? Function()?  empty,TResult? Function( String message)?  failure,TResult? Function( String query,  List<PokemonListItem> results,  WeatherRecommendation? recommendation)?  success,}) {final _that = this;
 switch (_that) {
 case _PokemonSearchCubitState() when initial != null:
 return initial();case _PokemonSearchCubitStateLoading() when loading != null:
 return loading();case _PokemonSearchCubitStateEmpty() when empty != null:
 return empty();case _PokemonSearchCubitStateFailure() when failure != null:
 return failure(_that.message);case _PokemonSearchCubitStateSuccess() when success != null:
-return success(_that.query,_that.results);case _:
+return success(_that.query,_that.results,_that.recommendation);case _:
   return null;
 
 }
@@ -361,7 +361,7 @@ as String,
 
 
 class _PokemonSearchCubitStateSuccess implements PokemonSearchCubitState {
-  const _PokemonSearchCubitStateSuccess({required this.query, required final  List<PokemonListItem> results}): _results = results;
+  const _PokemonSearchCubitStateSuccess({required this.query, required final  List<PokemonListItem> results, this.recommendation}): _results = results;
   
 
  final  String query;
@@ -372,6 +372,7 @@ class _PokemonSearchCubitStateSuccess implements PokemonSearchCubitState {
   return EqualUnmodifiableListView(_results);
 }
 
+ final  WeatherRecommendation? recommendation;
 
 /// Create a copy of PokemonSearchCubitState
 /// with the given fields replaced by the non-null parameter values.
@@ -383,16 +384,16 @@ _$PokemonSearchCubitStateSuccessCopyWith<_PokemonSearchCubitStateSuccess> get co
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PokemonSearchCubitStateSuccess&&(identical(other.query, query) || other.query == query)&&const DeepCollectionEquality().equals(other._results, _results));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _PokemonSearchCubitStateSuccess&&(identical(other.query, query) || other.query == query)&&const DeepCollectionEquality().equals(other._results, _results)&&(identical(other.recommendation, recommendation) || other.recommendation == recommendation));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,query,const DeepCollectionEquality().hash(_results));
+int get hashCode => Object.hash(runtimeType,query,const DeepCollectionEquality().hash(_results),recommendation);
 
 @override
 String toString() {
-  return 'PokemonSearchCubitState.success(query: $query, results: $results)';
+  return 'PokemonSearchCubitState.success(query: $query, results: $results, recommendation: $recommendation)';
 }
 
 
@@ -403,11 +404,11 @@ abstract mixin class _$PokemonSearchCubitStateSuccessCopyWith<$Res> implements $
   factory _$PokemonSearchCubitStateSuccessCopyWith(_PokemonSearchCubitStateSuccess value, $Res Function(_PokemonSearchCubitStateSuccess) _then) = __$PokemonSearchCubitStateSuccessCopyWithImpl;
 @useResult
 $Res call({
- String query, List<PokemonListItem> results
+ String query, List<PokemonListItem> results, WeatherRecommendation? recommendation
 });
 
 
-
+$WeatherRecommendationCopyWith<$Res>? get recommendation;
 
 }
 /// @nodoc
@@ -420,15 +421,28 @@ class __$PokemonSearchCubitStateSuccessCopyWithImpl<$Res>
 
 /// Create a copy of PokemonSearchCubitState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? query = null,Object? results = null,}) {
+@pragma('vm:prefer-inline') $Res call({Object? query = null,Object? results = null,Object? recommendation = freezed,}) {
   return _then(_PokemonSearchCubitStateSuccess(
 query: null == query ? _self.query : query // ignore: cast_nullable_to_non_nullable
 as String,results: null == results ? _self._results : results // ignore: cast_nullable_to_non_nullable
-as List<PokemonListItem>,
+as List<PokemonListItem>,recommendation: freezed == recommendation ? _self.recommendation : recommendation // ignore: cast_nullable_to_non_nullable
+as WeatherRecommendation?,
   ));
 }
 
+/// Create a copy of PokemonSearchCubitState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WeatherRecommendationCopyWith<$Res>? get recommendation {
+    if (_self.recommendation == null) {
+    return null;
+  }
 
+  return $WeatherRecommendationCopyWith<$Res>(_self.recommendation!, (value) {
+    return _then(_self.copyWith(recommendation: value));
+  });
+}
 }
 
 // dart format on
