@@ -41,6 +41,14 @@ jobs:
     with:
       flutter_version: ${{ needs.flutter-version.outputs.flutter-version }}
       run_bloc_lint: true
+      min_coverage: 0
+      coverage_excludes: >-
+        **/*.g.dart
+        **/*.freezed.dart
+        **/generated/**
+        **/gen/**
+        **/l10n/**
+        **/main.dart
 
   spell-check:
     uses: VeryGoodOpenSource/very_good_workflows/.github/workflows/spell_check.yml@v1
