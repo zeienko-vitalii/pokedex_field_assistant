@@ -52,12 +52,12 @@ scripts:
   test: very_good test --coverage --min-coverage 0 --optimization --exclude-coverage "**/*.g.dart" --exclude-coverage "**/*.freezed.dart" --exclude-coverage "**/generated/**" --exclude-coverage "**/gen/**" --exclude-coverage "**/l10n/**" --exclude-coverage "**/main.dart"
   tc: 
     - derry test
+    - lcov --remove coverage/lcov.info '*/**/*.g.dart' '*/**/*.freezed.dart' '*/**/generated/**' '*/**/gen/**' '*/**/l10n/**' '*/**/main.dart' -o coverage/lcov.info
     - genhtml -o coverage/html coverage/lcov.info
   tc_open: 
     (description): Open the test coverage report in the default browser.
     (scripts):
-    - derry test
-    - genhtml -o coverage/html coverage/lcov.info
+    - derry tc
     - open coverage/html/index.html
   gen-l10n: flutter gen-l10n
   build:
