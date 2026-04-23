@@ -6,7 +6,7 @@ import 'package:result_dart/result_dart.dart';
 abstract interface class PokemonRepository {
   Future<ResultDart<List<PokemonListItem>, PokemonFailure>> searchPokemon(
     String query, {
-    int limit = 200,
+    int limit = 100,
     int offset = 0,
   });
 

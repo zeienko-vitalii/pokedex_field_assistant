@@ -12,16 +12,19 @@ import 'package:result_dart/result_dart.dart';
 final class PokemonRepositoryImpl implements PokemonRepository {
   PokemonRepositoryImpl(this._apiClient);
 
+  static const int _detailsConcurrencyLimit = 8;
+
   final PokemonApiClient _apiClient;
 
   List<PokemonListItemDto>? _cachedIndex;
   int? _cachedLimit;
   int? _cachedOffset;
+  final Map<String, PokemonDetails> _cachedDetails = {};
 
   @override
   Future<ResultDart<List<PokemonListItem>, PokemonFailure>> searchPokemon(
     String query, {
-    int limit = 200,
+    int limit = 100,
     int offset = 0,
   }) async {
     try {
@@ -34,10 +37,17 @@ final class PokemonRepositoryImpl implements PokemonRepository {
                   (item) => item.name.toLowerCase().contains(normalizedQuery),
                 )
                 .toList(growable: false);
+      final visibleDtos = normalizedQuery.isEmpty
+          ? filteredDtos.take(100).toList(growable: false)
+          : filteredDtos;
+      final items =
+          await _mapWithConcurrency<PokemonListItemDto, PokemonListItem>(
+            visibleDtos,
+            _detailsConcurrencyLimit,
+            _getPokemonListItem,
+          );
 
-      return Success(
-        filteredDtos.map((item) => item.toDomain()).toList(growable: false),
-      );
+      return Success(items);
     } on Object catch (error) {
       return Failure(PokemonFailure('Failed search', cause: error));
     }
@@ -48,8 +58,8 @@ final class PokemonRepositoryImpl implements PokemonRepository {
     String nameOrId,
   ) async {
     try {
-      final dto = await _apiClient.fetchPokemonDetails(nameOrId);
-      return Success(dto.toDomain());
+      final details = await _getPokemonDetails(nameOrId);
+      return Success(details);
     } on Object catch (error) {
       return Failure(PokemonFailure('Failed details', cause: error));
     }
@@ -75,5 +85,41 @@ final class PokemonRepositoryImpl implements PokemonRepository {
     _cachedOffset = offset;
 
     return response.results;
+  }
+
+  Future<PokemonListItem> _getPokemonListItem(PokemonListItemDto item) async {
+    final details = await _getPokemonDetails(item.name);
+    return item.toDomain(details);
+  }
+
+  Future<PokemonDetails> _getPokemonDetails(String nameOrId) async {
+    final cacheKey = nameOrId.toLowerCase();
+    final cachedDetails = _cachedDetails[cacheKey];
+    if (cachedDetails != null) {
+      return cachedDetails;
+    }
+
+    final details = (await _apiClient.fetchPokemonDetails(nameOrId)).toDomain();
+    _cachedDetails[details.name.toLowerCase()] = details;
+    _cachedDetails[details.id.toString()] = details;
+    _cachedDetails[cacheKey] = details;
+
+    return details;
+  }
+
+  Future<List<R>> _mapWithConcurrency<T, R>(
+    List<T> items,
+    int concurrencyLimit,
+    Future<R> Function(T item) mapper,
+  ) async {
+    final results = <R>[];
+
+    for (var index = 0; index < items.length; index += concurrencyLimit) {
+      final end = (index + concurrencyLimit).clamp(0, items.length);
+      final chunk = items.sublist(index, end);
+      results.addAll(await Future.wait(chunk.map(mapper)));
+    }
+
+    return results;
   }
 }

@@ -4,8 +4,8 @@ import 'package:pokedex_field_assistant/features/pokemon/domain/repositories/pok
 import 'package:pokedex_field_assistant/features/pokemon/presentation/cubit/pokemon_search_cubit_state.dart';
 
 @injectable
-class PokemonSearchCubitCubit extends Cubit<PokemonSearchCubitState> {
-  PokemonSearchCubitCubit(this._pokemonRepository)
+class PokemonSearchCubit extends Cubit<PokemonSearchCubitState> {
+  PokemonSearchCubit(this._pokemonRepository)
     : super(const PokemonSearchCubitState.initial());
 
   final PokemonRepository _pokemonRepository;

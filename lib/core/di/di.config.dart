@@ -19,8 +19,8 @@ import '../../features/pokemon/data/repositories/pokemon_repository_impl.dart'
     as _i587;
 import '../../features/pokemon/domain/repositories/pokemon_repository.dart'
     as _i837;
-import '../../features/pokemon/presentation/cubit/pokemon_search_cubit_cubit.dart'
-    as _i220;
+import '../../features/pokemon/presentation/cubit/pokemon_search_cubit.dart'
+    as _i793;
 import '../network/dio_module.dart' as _i614;
 import 'core_services_di_module.dart' as _i739;
 
@@ -45,8 +45,8 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i837.PokemonRepository>(
       () => _i587.PokemonRepositoryImpl(gh<_i1057.PokemonApiClient>()),
     );
-    gh.factory<_i220.PokemonSearchCubitCubit>(
-      () => _i220.PokemonSearchCubitCubit(gh<_i837.PokemonRepository>()),
+    gh.factory<_i793.PokemonSearchCubit>(
+      () => _i793.PokemonSearchCubit(gh<_i837.PokemonRepository>()),
     );
     return this;
   }

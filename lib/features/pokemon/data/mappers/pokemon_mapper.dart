@@ -6,10 +6,13 @@ import 'package:pokedex_field_assistant/features/pokemon/domain/entities/pokemon
 import 'package:pokedex_field_assistant/features/pokemon/domain/entities/pokemon_stat.dart';
 
 extension PokemonListItemDtoMapper on PokemonListItemDto {
-  PokemonListItem toDomain() {
+  PokemonListItem toDomain(PokemonDetails details) {
     return PokemonListItem(
-      name: name,
+      id: details.id,
+      name: details.name,
       url: url,
+      spriteUrl: details.spriteUrl,
+      primaryType: details.types.isEmpty ? 'unknown' : details.types.first,
     );
   }
 }

@@ -28,7 +28,7 @@ void main() {
   group('PokemonRepositoryImpl', () {
     test('searchPokemon filters fetched index case-insensitively', () async {
       when(
-        () => apiClient.fetchPokemonList(limit: 200, offset: 0),
+        () => apiClient.fetchPokemonList(limit: 100, offset: 0),
       ).thenAnswer(
         (_) async => const PokemonListResponseDto(
           results: [
@@ -47,19 +47,36 @@ void main() {
           ],
         ),
       );
+      when(() => apiClient.fetchPokemonDetails('Charmander')).thenAnswer(
+        (_) async => _pokemonDetailsDto(
+          id: 4,
+          name: 'charmander',
+          spriteUrl: 'https://img.test/charmander.png',
+          primaryType: 'fire',
+        ),
+      );
+      when(() => apiClient.fetchPokemonDetails('charizard')).thenAnswer(
+        (_) async => _pokemonDetailsDto(
+          id: 6,
+          name: 'charizard',
+          spriteUrl: 'https://img.test/charizard.png',
+          primaryType: 'fire',
+        ),
+      );
 
       final result = await repository.searchPokemon('CHAR');
 
       final items = result.getOrThrow();
       expect(
         items.map((item) => item.name),
-        equals(['Charmander', 'charizard']),
+        equals(['charmander', 'charizard']),
       );
+      expect(items.map((item) => item.primaryType), equals(['fire', 'fire']));
     });
 
     test('empty search query returns fetched index', () async {
       when(
-        () => apiClient.fetchPokemonList(limit: 200, offset: 0),
+        () => apiClient.fetchPokemonList(limit: 100, offset: 0),
       ).thenAnswer(
         (_) async => const PokemonListResponseDto(
           results: [
@@ -70,15 +87,24 @@ void main() {
           ],
         ),
       );
+      when(() => apiClient.fetchPokemonDetails('bulbasaur')).thenAnswer(
+        (_) async => _pokemonDetailsDto(
+          id: 1,
+          name: 'bulbasaur',
+          spriteUrl: 'https://img.test/bulbasaur.png',
+          primaryType: 'grass',
+        ),
+      );
 
       final result = await repository.searchPokemon('');
 
       expect(result.getOrThrow().single.name, equals('bulbasaur'));
+      expect(result.getOrThrow().single.spriteUrl, isNotNull);
     });
 
     test('searchPokemon maps api errors to PokemonFailure', () async {
       when(
-        () => apiClient.fetchPokemonList(limit: 200, offset: 0),
+        () => apiClient.fetchPokemonList(limit: 100, offset: 0),
       ).thenThrow(
         DioException(
           requestOptions: RequestOptions(path: '/pokemon'),
@@ -144,4 +170,46 @@ void main() {
       expect(details.stats.single.baseValue, equals(35));
     });
   });
+}
+
+PokemonDetailsDto _pokemonDetailsDto({
+  required int id,
+  required String name,
+  required String spriteUrl,
+  required String primaryType,
+}) {
+  return PokemonDetailsDto(
+    id: id,
+    name: name,
+    height: 4,
+    weight: 60,
+    sprites: PokemonSpritesDto(frontDefault: spriteUrl),
+    types: [
+      PokemonTypeSlotDto(
+        slot: 1,
+        type: PokemonNamedResourceDto(
+          name: primaryType,
+          url: 'https://pokeapi.co/api/v2/type/$primaryType/',
+        ),
+      ),
+    ],
+    abilities: const [
+      PokemonAbilitySlotDto(
+        ability: PokemonNamedResourceDto(
+          name: 'static',
+          url: 'https://pokeapi.co/api/v2/ability/9/',
+        ),
+        slot: 1,
+      ),
+    ],
+    stats: const [
+      PokemonStatDto(
+        baseValue: 35,
+        stat: PokemonNamedResourceDto(
+          name: 'hp',
+          url: 'https://pokeapi.co/api/v2/stat/1/',
+        ),
+      ),
+    ],
+  );
 }
