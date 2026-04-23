@@ -1,9 +1,11 @@
-final class PokemonStat {
-  const PokemonStat({
-    required this.name,
-    required this.baseValue,
-  });
+import 'package:freezed_annotation/freezed_annotation.dart';
 
-  final String name;
-  final int baseValue;
+part 'pokemon_stat.freezed.dart';
+
+@freezed
+abstract class PokemonStat with _$PokemonStat {
+  const factory PokemonStat({
+    required String name,
+    required int baseValue,
+  }) = _PokemonStat;
 }
