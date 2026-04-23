@@ -15,6 +15,10 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:logger/logger.dart' as _i974;
 
 import '../../features/pokemon/data/api/pokemon_api_client.dart' as _i1057;
+import '../../features/pokemon/data/repositories/pokemon_repository_impl.dart'
+    as _i587;
+import '../../features/pokemon/domain/repositories/pokemon_repository.dart'
+    as _i837;
 import '../network/dio_module.dart' as _i614;
 import 'core_services_di_module.dart' as _i739;
 
@@ -35,6 +39,9 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i1057.PokemonApiClient>(
       () => _i1057.PokemonApiClientImpl(gh<_i361.Dio>(instanceName: 'pokeApi')),
+    );
+    gh.lazySingleton<_i837.PokemonRepository>(
+      () => _i587.PokemonRepositoryImpl(gh<_i1057.PokemonApiClient>()),
     );
     return this;
   }
