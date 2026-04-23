@@ -5,4 +5,7 @@
 abstract class AppRoutes {
   static const String rootPath = '/';
   static const String rootName = 'root';
+
+  static const String pokemonDetailsPath = 'pokemon/:name';
+  static const String pokemonDetailsName = 'pokemon-details';
 }

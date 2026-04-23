@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:pokedex_field_assistant/app/navigation/routes/root_route.dart';
 import 'package:pokedex_field_assistant/features/pokemon/domain/entities/pokemon_list_item.dart';
 import 'package:pokedex_field_assistant/features/pokemon/presentation/cubit/pokemon_search_cubit.dart';
 import 'package:pokedex_field_assistant/features/pokemon/presentation/cubit/pokemon_search_cubit_state.dart';
@@ -62,7 +63,12 @@ class PokemonSearchView extends StatelessWidget {
                       itemCount: results.length,
                       itemBuilder: (context, index) {
                         final pokemon = results[index];
-                        return _PokemonSearchResultTile(pokemon: pokemon);
+                        return _PokemonSearchResultTile(
+                          pokemon: pokemon,
+                          onTap: () => PokemonDetailsRoute(
+                            name: pokemon.name,
+                          ).go(context),
+                        );
                       },
                     ),
                   );
@@ -77,9 +83,13 @@ class PokemonSearchView extends StatelessWidget {
 }
 
 class _PokemonSearchResultTile extends StatelessWidget {
-  const _PokemonSearchResultTile({required this.pokemon});
+  const _PokemonSearchResultTile({
+    required this.pokemon,
+    this.onTap,
+  });
 
   final PokemonListItem pokemon;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -94,6 +104,7 @@ class _PokemonSearchResultTile extends StatelessWidget {
         ),
       ),
       trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
     );
   }
 }
