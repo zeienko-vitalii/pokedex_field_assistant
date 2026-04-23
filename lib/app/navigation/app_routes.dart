@@ -8,4 +8,7 @@ abstract class AppRoutes {
 
   static const String pokemonDetailsPath = 'pokemon/:name';
   static const String pokemonDetailsName = 'pokemon-details';
+
+  static const String bookmarksPath = 'bookmarks';
+  static const String bookmarksName = 'bookmarks';
 }

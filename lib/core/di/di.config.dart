@@ -18,6 +18,14 @@ import 'package:shared_preferences/shared_preferences.dart' as _i460;
 import '../../features/bookmarks/data/bookmarks_di_module.dart' as _i453;
 import '../../features/bookmarks/data/datasources/bookmarks_local_data_source.dart'
     as _i55;
+import '../../features/bookmarks/data/repositories/bookmarks_repository_impl.dart'
+    as _i1013;
+import '../../features/bookmarks/domain/repositories/bookmarks_repository.dart'
+    as _i1047;
+import '../../features/bookmarks/presentation/cubit/bookmark_status_cubit.dart'
+    as _i375;
+import '../../features/bookmarks/presentation/cubit/bookmarks_cubit.dart'
+    as _i197;
 import '../../features/pokemon/data/api/pokemon_api_client.dart' as _i1057;
 import '../../features/pokemon/data/repositories/pokemon_repository_impl.dart'
     as _i587;
@@ -55,6 +63,12 @@ extension GetItInjectableX on _i174.GetIt {
     gh.lazySingleton<_i361.Dio>(
       () => dioModule.pokeDio(gh<_i361.BaseOptions>()),
       instanceName: 'pokeApi',
+    );
+    gh.factory<_i375.BookmarkStatusCubit>(
+      () => _i375.BookmarkStatusCubit(gh<_i1047.BookmarksRepository>()),
+    );
+    gh.factory<_i197.BookmarksCubit>(
+      () => _i197.BookmarksCubit(gh<_i1047.BookmarksRepository>()),
     );
     gh.lazySingleton<_i1057.PokemonApiClient>(
       () => _i1057.PokemonApiClientImpl(gh<_i361.Dio>(instanceName: 'pokeApi')),
