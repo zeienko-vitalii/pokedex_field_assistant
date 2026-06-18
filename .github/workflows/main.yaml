@@ -25,7 +25,7 @@ jobs:
       flutter-version: ${{ steps.fvm.outputs.flutter-version }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Read Flutter version from FVM
         id: fvm
